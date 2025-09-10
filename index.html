@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Posición - Notion Minimalista</title>
+    <style>
+        /* Estilos Generales y Reset */
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            background-color: transparent; /* Fondo transparente para Notion */
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Alinea arriba para ocupar menos altura */
+            min-height: 100vh; /* Para que el flexbox funcione correctamente */
+            padding: 20px; /* Pequeño padding alrededor si no está en un iframe */
+            box-sizing: border-box;
+        }
+
+        /* Contenedor Principal de la Calculadora */
+        #calculator-container {
+            width: 1250px;
+            /* Altura reducida para un formato más delgado */
+            height: 220px; 
+            padding: 20px; /* Padding interior */
+            background-color: #ffffff; /* Fondo blanco puro */
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); /* Sombra más sutil */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between; /* Espacia los elementos verticalmente */
+            border: 1px solid #e0e0e0; /* Borde muy sutil */
+            box-sizing: border-box;
+            gap: 15px; /* Espacio entre secciones principales */
+        }
+
+        /* Título */
+        h1 {
+            text-align: center;
+            color: #1a1a1a; /* Tono de negro suave */
+            margin: 0;
+            font-size: 1.4em; /* Tamaño de fuente ligeramente reducido */
+            font-weight: 600; /* Un poco más de peso */
+            padding-bottom: 5px; /* Espacio debajo del título */
+            border-bottom: 1px solid #f0f0f0; /* Línea separadora sutil */
+        }
+
+        /* Contenedor de Inputs (Grid) */
+        .inputs-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); /* Cuatro columnas para compactar */
+            gap: 15px; /* Espacio entre los inputs */
+            align-items: end; /* Alinea los items en la parte inferior para que los labels estén juntos */
+            flex-grow: 1; /* Permite que el grid ocupe el espacio restante */
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-bottom: 6px; /* Espacio entre label e input */
+            color: #555; /* Gris suave para los labels */
+            font-size: 0.9em; /* Tamaño de fuente más pequeño para labels */
+            font-weight: 500;
+        }
+
+        input[type="number"] {
+            padding: 8px 10px; /* Padding reducido */
+            border: 1px solid #e0e0e0; /* Borde más claro */
+            border-radius: 8px; /* Bordes más redondeados */
+            font-size: 0.95rem;
+            color: #333;
+            background-color: #fcfcfc; /* Fondo ligeramente fuera de blanco */
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #007aff; /* Azul de enfoque más moderno */
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1); /* Sombra de enfoque sutil */
+        }
+
+        /* Botón de Calcular */
+        button {
+            grid-column: span 1; /* Solo ocupa 1 columna en el grid */
+            padding: 9px 12px; /* Padding reducido */
+            background-color: #007aff; /* Azul moderno */
+            color: white;
+            border: none;
+            border-radius: 8px; /* Bordes redondeados */
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, box-shadow 0.2s;
+            align-self: flex-end; /* Alinea el botón en la parte inferior de su celda */
+            margin-top: auto; /* Empuja el botón hacia abajo si es necesario */
+        }
+
+        button:hover {
+            background-color: #005bb5; /* Azul más oscuro al pasar el ratón */
+            box-shadow: 0 2px 6px rgba(0, 122, 255, 0.2);
+        }
+        button:active {
+            background-color: #004a99;
+        }
+
+        /* Área de Resultado */
+        #result {
+            margin-top: 15px; /* Espacio superior */
+            text-align: center;
+            font-size: 1.1em; /* Tamaño de fuente para el resultado */
+            font-weight: 600; /* Peso de la fuente */
+            color: #222; /* Tono de gris oscuro */
+            background-color: #f8faff; /* Fondo azul muy claro para el resultado */
+            padding: 10px 15px; /* Padding interno */
+            border-radius: 8px;
+            border: 1px solid #d0e0ff; /* Borde azul claro */
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05); /* Sombra interna sutil */
+        }
+
+        /* Mensajes de error */
+        #result.error {
+            color: #d9534f; /* Rojo para errores */
+            background-color: #fdf2f2;
+            border-color: #f5c6cb;
+        }
+
+        /* Media queries para responsividad (opcional, pero buena práctica) */
+        @media (max-width: 768px) {
+            #calculator-container {
+                width: 100%; /* Ancho completo en pantallas pequeñas */
+                height: auto; /* Altura automática */
+                padding: 15px;
+            }
+            .inputs-grid {
+                grid-template-columns: repeat(2, 1fr); /* Dos columnas en pantallas medianas */
+            }
+            button {
+                grid-column: span 2; /* Botón ocupa dos columnas */
+            }
+        }
+
+        @media (max-width: 480px) {
+            .inputs-grid {
+                grid-template-columns: 1fr; /* Una columna en móviles */
+            }
+            button {
+                grid-column: span 1; /* Botón ocupa una columna */
+            }
+            h1 {
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="calculator-container">
+        <h1>Calculadora de Tamaño de Posición</h1>
+        <div class="inputs-grid">
+            <div class="input-group">
+                <label for="account-capital">Capital Cuenta ($)</label>
+                <input type="number" id="account-capital" placeholder="Ej: 10000">
+            </div>
+            <div class="input-group">
+                <label for="risk-percentage">Riesgo (%)</label>
+                <input type="number" id="risk-percentage" placeholder="Ej: 1.5">
+            </div>
+            <div class="input-group">
+                <label for="entry-price">Precio Entrada</label>
+                <input type="number" id="entry-price" placeholder="Ej: 150.50">
+            </div>
+            <div class="input-group">
+                <label for="stop-loss">Precio Stop Loss</label>
+                <input type="number" id="stop-loss" placeholder="Ej: 148.20">
+            </div>
+            <button onclick="calculatePositionSize()">Calcular</button>
+        </div>
+        <div id="result">El tamaño de la posición aparecerá aquí.</div>
+    </div>
+
+    <script>
+        function calculatePositionSize() {
+            const accountCapital = parseFloat(document.getElementById('account-capital').value);
+            const riskPercentage = parseFloat(document.getElementById('risk-percentage').value);
+            const entryPrice = parseFloat(document.getElementById('entry-price').value);
+            const stopLoss = parseFloat(document.getElementById('stop-loss').value);
+            const resultDiv = document.getElementById('result');
+
+            // Resetear estilo de resultado
+            resultDiv.classList.remove('error');
+            resultDiv.style.color = "#222"; // Color por defecto para resultados válidos
+            resultDiv.style.borderColor = "#d0e0ff";
+            resultDiv.style.backgroundColor = "#f8faff";
+
+            // Validaciones
+            if (isNaN(accountCapital) || isNaN(riskPercentage) || isNaN(entryPrice) || isNaN(stopLoss) ||
+                accountCapital <= 0 || riskPercentage <= 0 || entryPrice <= 0) {
+                resultDiv.innerHTML = "Por favor, ingresa valores válidos y positivos en todos los campos.";
+                resultDiv.classList.add('error');
+                return;
+            }
+            
+            // Validación específica para Stop Loss (puede ser 0 si no hay SL, pero no negativo)
+            if (stopLoss
